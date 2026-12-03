@@ -12,7 +12,7 @@
     <artifactId>focus-mode-dashboard</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>FocusModeDashboard</name>
-    <description>FocusModeDashboard</description>
+    <description>FocusModeDashboard - Voluntary Focus Session Dashboard and Desktop Companion</description>
     <url/>
     <licenses>
         <license/>
@@ -53,6 +53,11 @@
             <groupId>com.mysql</groupId>
             <artifactId>mysql-connector-j</artifactId>
             <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>

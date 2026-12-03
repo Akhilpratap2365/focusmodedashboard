@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,37 +8,292 @@
 </head>
 <body>
 
-<header>
-  <h2>FocusMode</h2>
-  <span>Stay focused. Stay productive.</span>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-dot"></div>
+    <div>
+      <h1>FocusMode Dashboard</h1>
+      <p class="subtitle">Voluntary Focus Sessions · Paired Windows Companion</p>
+    </div>
+  </div>
+  <div id="userBar" class="user-bar hidden">
+    <span id="userRoleBadge" class="badge badge-role">USER</span>
+    <span id="userEmailLabel" class="user-email"></span>
+    <nav class="tabs">
+      <button id="tabDashboard" class="tab-btn active" type="button">Dashboard</button>
+      <button id="tabAdmin" class="tab-btn hidden" type="button">Admin Console</button>
+    </nav>
+    <button id="logoutBtn" class="btn btn-ghost btn-sm" type="button">Sign Out</button>
+  </div>
 </header>
 
-<main>
-  <h1>Take control of your focus.</h1>
-  <p>Disconnect from distractions and focus on what matters.</p>
+<div id="toast" class="toast hidden"></div>
 
-  <section class="timer">
-    <h2 id="timer">25:00</h2>
-    <p id="status">Ready to focus?</p>
+<!-- AUTH VIEW -->
+<main id="authView" class="auth-container">
+  <section class="card auth-card">
+    <div class="auth-tabs">
+      <button id="showLoginTab" class="auth-tab active" type="button">Sign In</button>
+      <button id="showRegisterTab" class="auth-tab" type="button">Create Account</button>
+    </div>
 
-    <label for="duration">Session duration</label>
-    <select id="duration">
-      <option value="15">15 minutes</option>
-      <option value="25" selected>25 minutes</option>
-      <option value="45">45 minutes</option>
-      <option value="60">60 minutes</option>
-    </select>
+    <form id="loginForm" class="stack">
+      <label class="field">
+        <span>Email</span>
+        <input id="loginEmail" type="email" required placeholder="user@focusmode.local">
+      </label>
+      <label class="field">
+        <span>Password</span>
+        <input id="loginPassword" type="password" required placeholder="Enter password">
+      </label>
+      <button type="submit" class="btn btn-primary">Sign In</button>
+      <div class="demo-creds">
+        <span>Quick Demo Accounts:</span>
+        <button id="fillUserBtn" type="button" class="btn btn-ghost btn-sm">Demo User</button>
+        <button id="fillAdminBtn" type="button" class="btn btn-ghost btn-sm">Demo Admin</button>
+      </div>
+    </form>
 
-    <div class="actions">
-      <button id="startBtn">Start Focus</button>
-      <button id="stopBtn">Stop Session</button>
+    <form id="registerForm" class="stack hidden">
+      <label class="field">
+        <span>Full Name</span>
+        <input id="regName" type="text" required placeholder="Alex Rivera">
+      </label>
+      <label class="field">
+        <span>Email</span>
+        <input id="regEmail" type="email" required placeholder="alex@example.com">
+      </label>
+      <label class="field">
+        <span>Password (min 6 characters)</span>
+        <input id="regPassword" type="password" minlength="6" required placeholder="Create password">
+      </label>
+      <button type="submit" class="btn btn-primary">Create Account &amp; Sign In</button>
+    </form>
+  </section>
+</main>
+
+<!-- MAIN DASHBOARD VIEW -->
+<main id="dashboardView" class="container hidden">
+
+  <!-- Recovery / Connection Alert Banner -->
+  <div id="connectionAlert" class="alert alert-warn hidden"></div>
+
+  <div class="grid-main">
+    <!-- LEFT: Focus Session Control & Pre-Session Transparency -->
+    <section class="card session-card">
+      <div class="card-header">
+        <div>
+          <h2>Voluntary Focus Session</h2>
+          <p class="muted">Review covered apps and consented actions before starting.</p>
+        </div>
+        <span id="sessionStatusBadge" class="badge badge-idle">READY</span>
+      </div>
+
+      <div class="timer-display">
+        <div id="timerClock" class="timer-clock">25:00</div>
+        <p id="timerSubtitle" class="timer-sub">Select a paired device and policy to begin</p>
+      </div>
+
+      <div id="sessionConfigForm" class="config-grid">
+        <label class="field">
+          <span>Paired Desktop Device</span>
+          <select id="deviceSelect">
+            <option value="">No paired devices yet</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Focus Policy</span>
+          <select id="policySelect"></select>
+        </label>
+
+        <label class="field">
+          <span>Duration</span>
+          <select id="durationSelect">
+            <option value="1">1 minute (Quick Demo)</option>
+            <option value="5">5 minutes</option>
+            <option value="15">15 minutes</option>
+            <option value="25" selected>25 minutes</option>
+            <option value="45">45 minutes</option>
+            <option value="60">60 minutes</option>
+          </select>
+        </label>
+      </div>
+
+      <!-- Pre-Session Transparency Panel -->
+      <div class="transparency-box">
+        <div class="transparency-col">
+          <h4>Covered Distraction Apps</h4>
+          <p class="tiny muted">Gently minimized only (never closed or killed)</p>
+          <div id="coveredAppsChips" class="chip-list"></div>
+        </div>
+        <div class="transparency-col">
+          <h4>Always Accessible (Protected)</h4>
+          <p class="tiny muted">Browser, companion agent &amp; essential Windows tools</p>
+          <div id="protectedAppsChips" class="chip-list"></div>
+        </div>
+      </div>
+
+      <div class="actions-preview">
+        <h4>Fixed Consented Actions</h4>
+        <ul id="consentedActionsList" class="action-list"></ul>
+      </div>
+
+      <label id="consentRow" class="consent-check">
+        <input id="consentCheckbox" type="checkbox">
+        <span>I explicitly consent to the fixed actions above and understand I can stop this session locally from the desktop companion at any time.</span>
+      </label>
+
+      <div class="btn-row">
+        <button id="startSessionBtn" class="btn btn-primary" type="button">Start Focus Session</button>
+        <button id="stopSessionBtn" class="btn btn-danger hidden" type="button">Stop Session (Dashboard)</button>
+      </div>
+    </section>
+
+    <!-- RIGHT: Explicit Desktop Companion Pairing -->
+    <section class="card pairing-card">
+      <div class="card-header">
+        <div>
+          <h2>Desktop Companion Pairing</h2>
+          <p class="muted">Explicit 6-digit pairing for the visible Windows agent.</p>
+        </div>
+      </div>
+
+      <div class="pair-form">
+        <input id="newDeviceName" type="text" placeholder="Device label (e.g. My Windows PC)">
+        <button id="generateCodeBtn" class="btn btn-secondary" type="button">Generate Pairing Code</button>
+      </div>
+
+      <div id="pairingCodeBox" class="pairing-code-box hidden">
+        <div class="tiny muted">Enter this 6-digit code in the visible FocusMode Desktop Companion:</div>
+        <div id="pairingCodeValue" class="pairing-code">------</div>
+        <div id="pairingCodeExpiry" class="tiny muted">Expires in 5 minutes</div>
+      </div>
+
+      <div class="companion-hint">
+        <strong>Run Companion:</strong> Execute <code>run-companion.bat</code> (Windows) or launch <code>FocusCompanionApp.main()</code> in IntelliJ IDEA.
+      </div>
+
+      <h3 class="section-sub">Your Devices</h3>
+      <div id="devicesList" class="devices-list">
+        <p class="muted">No devices paired yet.</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- SESSION HISTORY -->
+  <section class="card history-card">
+    <div class="card-header">
+      <div>
+        <h2>Session History &amp; Restoration Audit</h2>
+        <p class="muted">Tracks timed sessions, local stops, expiry, connection recovery, and normal operation restoration.</p>
+      </div>
+      <div class="stats-inline">
+        <span id="statTotal" class="stat-pill">0 Sessions</span>
+        <span id="statRestored" class="stat-pill stat-ok">0 Restored</span>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Policy</th>
+            <th>Device</th>
+            <th>Duration</th>
+            <th>Status</th>
+            <th>Stopped By</th>
+            <th>Normal Operation</th>
+            <th>Started</th>
+            <th>Ended</th>
+          </tr>
+        </thead>
+        <tbody id="historyBody">
+          <tr><td colspan="9" class="muted center">No focus sessions recorded yet.</td></tr>
+        </tbody>
+      </table>
     </div>
   </section>
+</main>
 
-  <section class="device">
-    <h3>Desktop Companion</h3>
-    <p id="deviceStatus">Not connected</p>
-    <button id="pairBtn">Pair Device</button>
+<!-- ADMIN CONSOLE VIEW -->
+<main id="adminView" class="container hidden">
+  <section class="stats-grid">
+    <div class="card stat-card"><span class="muted">Total Users</span><strong id="admUsers">0</strong></div>
+    <div class="card stat-card"><span class="muted">Paired Devices</span><strong id="admPaired">0</strong></div>
+    <div class="card stat-card"><span class="muted">Online Agents</span><strong id="admOnline">0</strong></div>
+    <div class="card stat-card"><span class="muted">Active Sessions</span><strong id="admActive">0</strong></div>
+    <div class="card stat-card"><span class="muted">Total Sessions</span><strong id="admSessions">0</strong></div>
+  </section>
+
+  <div class="grid-main">
+    <section class="card">
+      <h2>Create Focus Policy (Admin)</h2>
+      <p class="muted">Protected browser, companion agent, and Windows OS apps are automatically rejected.</p>
+      <form id="policyForm" class="stack">
+        <label class="field">
+          <span>Policy Name</span>
+          <input id="polName" type="text" required placeholder="e.g. Exam Prep">
+        </label>
+        <label class="field">
+          <span>Description</span>
+          <input id="polDesc" type="text" placeholder="Short description shown before starting">
+        </label>
+        <label class="field">
+          <span>Covered Distraction Apps (comma-separated)</span>
+          <input id="polApps" type="text" required placeholder="Discord,Spotify,Steam,WhatsApp">
+        </label>
+        <div class="config-grid">
+          <label class="field">
+            <span>Default Mins</span>
+            <input id="polDefaultMin" type="number" min="1" max="240" value="25">
+          </label>
+          <label class="field">
+            <span>Max Mins</span>
+            <input id="polMaxMin" type="number" min="1" max="240" value="120">
+          </label>
+          <label class="field">
+            <span>Reminder (Mins)</span>
+            <input id="polRemMin" type="number" min="1" max="60" value="10">
+          </label>
+        </div>
+        <div class="field">
+          <span>Fixed Consented Actions</span>
+          <div class="checkbox-group">
+            <label><input type="checkbox" name="polAction" value="MINIMIZE_DISTRACTIONS" checked> Minimize Covered Distractions</label>
+            <label><input type="checkbox" name="polAction" value="SHOW_REMINDER_BANNER" checked> Show Gentle Reminder Banner</label>
+            <label><input type="checkbox" name="polAction" value="RESTORE_ON_END" checked disabled> Restore Normal Operation on End (Required)</label>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Save Focus Policy</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Configured Policies</h2>
+      <div id="adminPoliciesList" class="devices-list"></div>
+    </section>
+  </div>
+
+  <section class="card history-card">
+    <h2>System-Wide Paired Devices</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Owner</th>
+            <th>Device</th>
+            <th>OS</th>
+            <th>Status</th>
+            <th>Connection</th>
+            <th>Last Heartbeat</th>
+          </tr>
+        </thead>
+        <tbody id="adminDevicesBody"></tbody>
+      </table>
+    </div>
   </section>
 </main>
 

@@ -1,7 +1,7 @@
-
 package com.focusmode.entity;
 
 import jakarta.persistence.*;
+import java.time.Instant;
 
 @Entity
 @Table(name = "users")
@@ -19,9 +19,21 @@ public class User {
     @Column(nullable = false)
     private String password;
 
+    @Column(nullable = false)
     private String role = "USER";
 
+    @Column(nullable = false, updatable = false)
+    private Instant createdAt = Instant.now();
+
     public User() {
+    }
+
+    public User(String name, String email, String password, String role) {
+        this.name = name;
+        this.email = email;
+        this.password = password;
+        this.role = role != null ? role.toUpperCase() : "USER";
+        this.createdAt = Instant.now();
     }
 
     public Long getId() {
@@ -62,5 +74,13 @@ public class User {
 
     public void setRole(String role) {
         this.role = role;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(Instant createdAt) {
+        this.createdAt = createdAt;
     }
 }
